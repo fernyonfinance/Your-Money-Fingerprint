@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Money Fingerprint — FCL Financials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0F0C;
+    --paper:#F1F4F1;
+    --card:#FFFFFF;
+    --primary:#22B573;
+    --glow:#70F1A4;
+    --muted:#66786D;
+    --line:#D8E0DA;
+    --shadow:0 1px 2px rgba(11,15,12,.04), 0 12px 32px -12px rgba(11,15,12,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:28px 20px 80px}
+
+  /* ---------- shared type ---------- */
+  h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.03em}
+  .eyebrow{
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--muted);
+  }
+
+  /* ---------- intro ---------- */
+  .brandbar{display:flex;align-items:center;gap:10px;margin-bottom:44px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--primary);flex:none}
+  .brandbar span{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+
+  .intro h1{font-size:clamp(40px,11vw,62px);margin:14px 0 0}
+  .intro h1 em{font-style:normal;color:var(--primary)}
+  .lede{font-size:17px;color:#2C3B32;margin-top:20px;max-width:46ch}
+  .lede + .lede{margin-top:14px}
+
+  .maplist{list-style:none;margin:34px 0 0;border-top:1px solid var(--line)}
+  .maplist li{
+    display:flex;gap:14px;align-items:baseline;
+    padding:13px 2px;border-bottom:1px solid var(--line);
+  }
+  .maplist b{
+    font-family:'Space Mono',monospace;font-size:11px;color:var(--primary);
+    flex:none;width:22px;font-weight:700;
+  }
+  .maplist span{font-size:15px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--ink);color:var(--paper);border:none;border-radius:999px;
+    font-family:'Instrument Sans',sans-serif;font-size:16px;font-weight:600;
+    padding:17px 30px;cursor:pointer;width:100%;
+    transition:background .18s ease,transform .18s ease;
+  }
+  .btn:hover{background:var(--primary)}
+  .btn:active{transform:scale(.985)}
+  .btn:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{background:#fff;border-color:var(--ink)}
+  .btnrow{margin-top:32px;display:flex;flex-direction:column;gap:10px}
+  .fineprint{margin-top:16px;font-size:13px;color:var(--muted);text-align:center}
+
+  /* ---------- progress ---------- */
+  .prog{position:sticky;top:0;background:var(--paper);padding:14px 0 18px;z-index:5}
+  .segs{display:flex;gap:5px}
+  .seg{height:3px;flex:1;background:var(--line);border-radius:2px;overflow:hidden}
+  .seg i{display:block;height:100%;width:0;background:var(--primary);transition:width .35s ease}
+  .progmeta{display:flex;justify-content:space-between;margin-top:11px}
+  .progmeta span{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- question ---------- */
+  .qcard{animation:rise .32s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .qnum{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--primary);text-transform:uppercase}
+  .qtext{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;letter-spacing:-.025em;font-size:clamp(24px,6.2vw,32px);line-height:1.13;margin:12px 0 26px}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{
+    text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;
+    transition:border-color .15s ease,box-shadow .15s ease,transform .12s ease;
+    display:flex;gap:13px;align-items:flex-start;line-height:1.35;
+  }
+  .opt:hover{border-color:var(--primary);box-shadow:var(--shadow)}
+  .opt:active{transform:scale(.99)}
+  .opt:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+  .opt u{
+    text-decoration:none;font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);
+    border:1px solid var(--line);border-radius:6px;padding:2px 6px;flex:none;margin-top:2px;
+  }
+  .backlink{
+    margin-top:22px;background:none;border:none;font:inherit;font-size:14px;color:var(--muted);
+    cursor:pointer;padding:6px 0;
+  }
+  .backlink:hover{color:var(--ink)}
+
+  /* ---------- results ---------- */
+  .res{animation:rise .4s ease both}
+  .fpstage{
+    background:var(--ink);border-radius:22px;padding:30px 20px 24px;text-align:center;
+    margin-bottom:26px;
+  }
+  .fpstage svg{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
+  .fpcode{
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.2em;color:var(--glow);
+    margin-top:16px;
+  }
+  .fpcap{font-size:12.5px;color:#8FA396;margin-top:7px}
+  .ridge{fill:none;stroke:var(--glow);stroke-width:1.5;stroke-linecap:round;opacity:.85}
+  .ridge.dim{stroke:var(--primary);opacity:.55}
+
+  .verdict{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 22px;margin-bottom:26px;
+  }
+  .verdict h2{font-size:clamp(23px,5.6vw,29px);margin:10px 0 14px}
+  .verdict p{font-size:16px;color:#2C3B32}
+
+  .traits{display:flex;flex-direction:column;gap:12px}
+  .trait{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .trait header{padding:16px 20px 0}
+  .trait .dom{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .trait h3{font-size:21px;margin:6px 0 2px}
+  .trait .tag{font-size:14.5px;color:var(--muted);padding:0 20px 14px}
+  .trait dl{border-top:1px solid var(--line);padding:14px 20px 18px;display:grid;gap:12px}
+  .trait dt{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);margin-bottom:3px}
+  .trait dd{font-size:15px;color:#2C3B32}
+
+  .rx{background:var(--ink);color:var(--paper);border-radius:20px;padding:26px 22px;margin-top:26px}
+  .rx .eyebrow{color:var(--glow)}
+  .rx h2{font-size:clamp(23px,5.6vw,29px);margin:10px 0 18px;color:#fff}
+  .rx ul{list-style:none;display:grid;gap:13px}
+  .rx li{display:flex;gap:13px;align-items:flex-start;font-size:15.5px;line-height:1.45;color:#DCE6DF}
+  .rx li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--glow);flex:none;margin-top:8px}
+
+  .cta{
+    margin-top:26px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:24px 22px;text-align:center;
+  }
+  .cta h3{font-size:22px;margin-bottom:10px}
+  .cta p{font-size:15px;color:var(--muted);margin-bottom:20px}
+
+  .disclaimer{margin-top:30px;font-size:12.5px;color:var(--muted);line-height:1.55}
+
+  @media print{
+    body{background:#fff}
+    .btnrow,.cta button,.backlink{display:none}
+    .fpstage{background:#fff;border:1px solid #ccc}
+    .ridge{stroke:#22B573}
+    .fpcode{color:#22B573}
+    .rx{background:#fff;color:#000;border:1px solid #ccc}
+    .rx li,.rx h2{color:#000}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============================================================
+   YOUR MONEY FINGERPRINT — FCL Financials
+   ============================================================ */
+
+const DOMAINS = [
+  {
+    key:"origin", label:"Money Origin", short:"ORIGIN",
+    blurb:"How money was handled in the house you grew up in.",
+    types:{
+      survivor:{code:"SUR",name:"The Scarcity Survivor",tag:"There wasn't enough, and you always knew it.",
+        breaks:"You build plans out of fear rather than direction. You cut too deep, hold on too long, then rebound hard when the pressure finally breaks.",
+        needs:"A written permission line in the budget from day one — not just a list of things to cut."},
+      silent:{code:"SIL",name:"The Silent House",tag:"Money existed. Nobody talked about it.",
+        breaks:"You have no reference point for normal, so you adopt strangers' plans and abandon them the moment you doubt yourself.",
+        needs:"Benchmarks and plain vocabulary before any tactic. You need to know what average looks like before you can aim."},
+      swing:{code:"SWG",name:"Feast or Famine",tag:"Great months, terrible months, no pattern.",
+        breaks:"Standard monthly budgets assume a steady month you have never actually had. The first irregular month breaks the whole system.",
+        needs:"A floor-and-overflow system: one baseline number you can always hit, and rules for what happens above it."},
+      blindspot:{code:"BLD",name:"The Quiet Comfort",tag:"Needs were met. Nothing was explained.",
+        breaks:"You overestimate your margin and underestimate how fast lifestyle expands to fill it. Goals get set on numbers that were never real.",
+        needs:"A hard visibility step — 60 days of actual numbers — before setting a single goal."}
+    }
+  },
+  {
+    key:"mindset", label:"Money Mindset", short:"MINDSET",
+    blurb:"What money does to you emotionally, right now.",
+    types:{
+      hoarder:{code:"HLD",name:"The Holder",tag:"Safety lives in the balance.",
+        breaks:"Money sits still. Debt payoff and investing stall out while cash piles up, because moving it feels like exposure.",
+        needs:"A named, defended safety number. Once that number is protected, everything above it is allowed to move."},
+      avoider:{code:"AVD",name:"The Avoider",tag:"Looking at it makes your chest tight.",
+        breaks:"Any plan requiring daily tracking dies around week three. Not from laziness — from avoidance of the feeling.",
+        needs:"Automation first, and a hard 10-minute weekly cap on time spent thinking about money."},
+      soother:{code:"SOO",name:"The Soother",tag:"Spending regulates the day.",
+        breaks:"Restriction-based plans build pressure until one bad week triggers a rebound that erases months of progress.",
+        needs:"Guilt-free money funded first, not last. A real number, spent on purpose, with zero apology."},
+      optimizer:{code:"OPT",name:"The Optimizer",tag:"Control through detail.",
+        breaks:"You keep searching for the better version and restarting. Perfect plans get rebuilt; imperfect plans get abandoned.",
+        needs:"A locked plan and one scheduled review date. Changes outside that date are not allowed."}
+    }
+  },
+  {
+    key:"motivation", label:"Motivation Style", short:"DRIVE",
+    blurb:"What actually keeps you going past month three.",
+    types:{
+      momentum:{code:"MOM",name:"Momentum Driven",tag:"You need to see it moving.",
+        breaks:"Mathematically optimal plans that show nothing for six months will lose you, no matter how correct they are.",
+        needs:"Smallest balance first, and a visible marker you cross every single week."},
+      logic:{code:"LOG",name:"Logic Driven",tag:"You need the math to be right.",
+        breaks:"You'll abandon a plan the moment you learn a more efficient one exists — which restarts the clock every time.",
+        needs:"The full math shown once, in writing, with the total interest saved. Then a commitment not to re-litigate it."},
+      accountability:{code:"ACC",name:"Accountability Driven",tag:"You move when someone's watching.",
+        breaks:"Solo plans quietly stop. Nothing dramatic happens — you just stop, and no one notices, including you.",
+        needs:"A standing check-in with a real person and a number you have to report."},
+      vision:{code:"VIS",name:"Vision Driven",tag:"You need to see what it's for.",
+        breaks:"Without a specific, dated, emotionally real picture of the outcome, the sacrifice stops feeling worth it.",
+        needs:"A named goal with a date attached, written where you see it, and a countdown you update."}
+    }
+  },
+  {
+    key:"values", label:"Lifestyle Values", short:"VALUES",
+    blurb:"The thing you will not give up — and shouldn't have to.",
+    types:{
+      experience:{code:"EXP",name:"The Experience Keeper",tag:"Fewer things, more stories.",
+        breaks:"Plans that quietly assume you'll stop saying yes to people will fail socially before they fail financially.",
+        needs:"A protected experience line, funded monthly, that no other category is allowed to raid."},
+      security:{code:"SEC",name:"The Security Keeper",tag:"Never caught off guard.",
+        breaks:"Plans that push your cash cushion below your comfort threshold create anxiety you'll resolve by abandoning the plan.",
+        needs:"A larger cash floor than any calculator will recommend. Efficiency is worth less to you than sleep."},
+      generosity:{code:"GEN",name:"The Generosity Keeper",tag:"Giving isn't the leftover.",
+        breaks:"Plans that treat giving as optional or 'after debt' create guilt that undermines the whole thing.",
+        needs:"Giving budgeted as a first-line, fixed obligation — with the timeline extended to accommodate it."},
+      comfort:{code:"CMF",name:"The Comfort Keeper",tag:"The quality of the day matters.",
+        breaks:"Aggressive plans that strip daily quality of life get followed resentfully and then quit entirely.",
+        needs:"A longer timeline instead of a smaller life. Slower is fine. Miserable is not sustainable."}
+    }
+  },
+  {
+    key:"followthrough", label:"Follow-Through", short:"SYSTEM",
+    blurb:"The kind of system your life can actually hold.",
+    types:{
+      automator:{code:"AUT",name:"The Automator",tag:"If it needs you, it won't happen.",
+        breaks:"Any plan requiring manual action more than once a month will decay quietly within two months.",
+        needs:"Everything on autopilot: transfers, payments, sinking funds. Your only job is the once-a-month glance."},
+      ritualist:{code:"RIT",name:"The Ritualist",tag:"A standing appointment holds you.",
+        breaks:"Fully automated plans leave you disconnected, and you drift without noticing until something's wrong.",
+        needs:"One fixed weekly money appointment, same day, same time, on the calendar like anything else."},
+      sprinter:{code:"SPR",name:"The Sprinter",tag:"You go hard, then you need a break.",
+        breaks:"Steady, forever plans flatten you. You interpret the inevitable dip as failure and don't restart.",
+        needs:"Plans built in 90-day pushes with a planned, guilt-free maintenance season in between."},
+      guardrailer:{code:"GRD",name:"The Guardrailer",tag:"Remove the option, not the willpower.",
+        breaks:"Tracking-based plans fail you because they rely on judgment in the moment, which is the exact moment you don't have it.",
+        needs:"Structural limits: separate accounts, pre-loaded balances, removed cards. Not a log — a wall."}
+    }
+  }
+];
+
+const QUESTIONS = [
+  // ORIGIN
+  {d:0,q:"Growing up, money in my house was…",o:[
+    ["A worry everyone could feel","survivor"],
+    ["Never discussed in front of me","silent"],
+    ["Good some months, tight others","swing"],
+    ["Handled quietly — I never thought about it","blindspot"]]},
+  {d:0,q:"When I asked for something as a kid, the usual answer was…",o:[
+    ["\u201cWe can't afford that\u201d","survivor"],
+    ["Yes or no, with no explanation","silent"],
+    ["Completely depended on the month","swing"],
+    ["Usually yes","blindspot"]]},
+  {d:0,q:"The first real money lesson I got was…",o:[
+    ["Don't waste it — there may not be more","survivor"],
+    ["I never got one","silent"],
+    ["Save hard when it's good, it won't last","swing"],
+    ["That someone else would handle it","blindspot"]]},
+  {d:0,q:"Thinking back on money at home, the feeling is…",o:[
+    ["Tension","survivor"],
+    ["Blank — I honestly don't know what we had","silent"],
+    ["Whiplash","swing"],
+    ["Comfort, with a little guilt about it","blindspot"]]},
+  // MINDSET
+  {d:1,q:"An unexpected $2,000 lands in your account. First instinct?",o:[
+    ["Leave it sitting there. It feels safe.","hoarder"],
+    ["Don't look at it. Decide later.","avoider"],
+    ["Finally do the thing I've been putting off","soother"],
+    ["Open a spreadsheet and allocate it","optimizer"]]},
+  {d:1,q:"Checking your bank balance feels…",o:[
+    ["Reassuring — I check often","hoarder"],
+    ["Like something I put off","avoider"],
+    ["Fine, until I see a number I don't like","soother"],
+    ["Satisfying. I like knowing.","optimizer"]]},
+  {d:1,q:"After a genuinely hard week, you're most likely to…",o:[
+    ["Spend nothing at all — it calms me","hoarder"],
+    ["Not think about money whatsoever","avoider"],
+    ["Buy something that makes the week feel worth it","soother"],
+    ["Sit down and re-plan next month","optimizer"]]},
+  {d:1,q:"The thought that stops you most often is…",o:[
+    ["\u201cWhat if I need it later?\u201d","hoarder"],
+    ["\u201cI'll deal with it later.\u201d","avoider"],
+    ["\u201cI've earned this.\u201d","soother"],
+    ["\u201cThere's probably a better way to do this.\u201d","optimizer"]]},
+  // MOTIVATION
+  {d:2,q:"You keep going when…",o:[
+    ["I can see progress fast","momentum"],
+    ["I understand exactly why it's the best move","logic"],
+    ["Someone is going to ask me about it","accountability"],
+    ["I can picture what it's all for","vision"]]},
+  {d:2,q:"Crossing off a small win…",o:[
+    ["Genuinely fuels me","momentum"],
+    ["Doesn't count if it wasn't the smartest move","logic"],
+    ["Feels better when I can tell somebody","accountability"],
+    ["Only matters if it moved the big thing","vision"]]},
+  {d:2,q:"You'd quit fastest if…",o:[
+    ["Nothing visibly changed for three months","momentum"],
+    ["I found out a better method existed","logic"],
+    ["Nobody noticed either way","accountability"],
+    ["I lost sight of what I was doing it for","vision"]]},
+  {d:2,q:"Which sentence lands hardest?",o:[
+    ["\u201cYou just paid off your first card.\u201d","momentum"],
+    ["\u201cThis saves you $4,300 in interest.\u201d","logic"],
+    ["\u201cSame time next week — bring your numbers.\u201d","accountability"],
+    ["\u201cDebt-free by March 2029.\u201d","vision"]]},
+  // VALUES
+  {d:3,q:"The line you'd fight hardest to keep in the budget:",o:[
+    ["Travel and eating out","experience"],
+    ["A cash cushion bigger than I need","security"],
+    ["Giving, and helping people I love","generosity"],
+    ["The house, the car, the good version of things","comfort"]]},
+  {d:3,q:"Cutting this would make the whole plan feel not worth it:",o:[
+    ["Saying yes when friends make plans","experience"],
+    ["Feeling protected when something breaks","security"],
+    ["What I give at church or to family","generosity"],
+    ["My day-to-day quality of life","comfort"]]},
+  {d:3,q:"You'd rather…",o:[
+    ["Own less and have more stories","experience"],
+    ["Move slower and never feel exposed","security"],
+    ["Reach the goal later but keep giving the whole way","generosity"],
+    ["Take a longer timeline and keep the life I like","comfort"]]},
+  {d:3,q:"\u201cBeing good with money\u201d mostly means…",o:[
+    ["Freedom to say yes","experience"],
+    ["Never being caught off guard","security"],
+    ["Being able to be generous without it hurting","generosity"],
+    ["Stability, and a life that feels good","comfort"]]},
+  // FOLLOW-THROUGH
+  {d:4,q:"A system works for you when…",o:[
+    ["It runs without me","automator"],
+    ["It has a set time on my calendar","ritualist"],
+    ["I can go all-in for a stretch","sprinter"],
+    ["The limits are built in and I can't overstep","guardrailer"]]},
+  {d:4,q:"A weekly money check-in:",o:[
+    ["Unnecessary if it's automated","automator"],
+    ["Yes — I'd protect that time","ritualist"],
+    ["I'd do it for three weeks, then stop","sprinter"],
+    ["I'd rather set a hard limit than review","guardrailer"]]},
+  {d:4,q:"Tracking every transaction:",o:[
+    ["Not happening. Automate it.","automator"],
+    ["Fine — once a week","ritualist"],
+    ["I'd do it hard for a month","sprinter"],
+    ["Just give me a separate account with the limit in it","guardrailer"]]},
+  {d:4,q:"Your best past results came from…",o:[
+    ["Something I set up once and forgot","automator"],
+    ["A routine I actually kept","ritualist"],
+    ["A short, intense push","sprinter"],
+    ["Removing the option entirely","guardrailer"]]}
+];
+
+/* ---------- state ---------- */
+let step = -1;            // -1 = intro, 0..19 = questions, 20 = results
+let answers = new Array(QUESTIONS.length).fill(null);
+const app = document.getElementById('app');
+
+function render(){
+  if(step === -1) return renderIntro();
+  if(step >= QUESTIONS.length) return renderResults();
+  renderQuestion();
+}
+
+/* ---------- intro ---------- */
+function renderIntro(){
+  app.innerHTML = `
+    <div class="brandbar"><i class="dot"></i><span>FCL Financials</span></div>
+    <div class="intro">
+      <p class="eyebrow">A 3-minute diagnostic</p>
+      <h1>Your Money<br><em>Fingerprint</em></h1>
+      <p class="lede">Twenty questions. None of them about your salary.</p>
+      <p class="lede">By the end you'll know why your last plan stopped working — and what a plan has to include for you to still be running it in five years.</p>
+      <ul class="maplist">
+        ${DOMAINS.map((d,i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><span><strong>${d.label}</strong> — ${d.blurb}</span></li>`).join('')}
+      </ul>
+      <div class="btnrow">
+        <button class="btn" id="start">Start the diagnostic</button>
+      </div>
+      <p class="fineprint">Nothing is saved or sent anywhere. Your answers stay on this device.</p>
+    </div>`;
+  document.getElementById('start').onclick = ()=>{ step=0; render(); window.scrollTo(0,0); };
+}
+
+/* ---------- question ---------- */
+function renderQuestion(){
+  const q = QUESTIONS[step];
+  const dom = DOMAINS[q.d];
+  const perDomain = 4;
+  app.innerHTML = `
+    <div class="prog">
+      <div class="segs">
+        ${DOMAINS.map((d,i)=>{
+          const done = Math.min(Math.max(step - i*perDomain,0),perDomain);
+          return `<div class="seg"><i style="width:${(done/perDomain)*100}%"></i></div>`;
+        }).join('')}
+      </div>
+      <div class="progmeta">
+        <span>${dom.short}</span>
+        <span>${step+1} / ${QUESTIONS.length}</span>
+      </div>
+    </div>
+    <div class="qcard">
+      <p class="qnum">${dom.label}</p>
+      <h2 class="qtext">${q.q}</h2>
+      <div class="opts">
+        ${q.o.map((o,i)=>`<button class="opt" data-t="${o[1]}"><u>${String.fromCharCode(65+i)}</u><span>${o[0]}</span></button>`).join('')}
+      </div>
+      ${step>0?`<button class="backlink" id="back">← Previous question</button>`:''}
+    </div>`;
+
+  app.querySelectorAll('.opt').forEach(b=>{
+    b.onclick = ()=>{
+      answers[step] = b.dataset.t;
+      step++;
+      render();
+      window.scrollTo(0,0);
+    };
+  });
+  const back = document.getElementById('back');
+  if(back) back.onclick = ()=>{ step--; render(); window.scrollTo(0,0); };
+}
+
+/* ---------- scoring ---------- */
+function score(){
+  return DOMAINS.map((dom,di)=>{
+    const counts = {};
+    let firstPick = null;
+    QUESTIONS.forEach((q,qi)=>{
+      if(q.d !== di || !answers[qi]) return;
+      counts[answers[qi]] = (counts[answers[qi]]||0)+1;
+      if(!firstPick) firstPick = answers[qi];
+    });
+    let best=null, bestN=-1;
+    Object.keys(counts).forEach(k=>{ if(counts[k]>bestN){best=k;bestN=counts[k];} });
+    // tie-break: prefer the type chosen on the domain's first question
+    const tied = Object.keys(counts).filter(k=>counts[k]===bestN);
+    if(tied.length>1 && tied.includes(firstPick)) best = firstPick;
+    return {domain:dom, key:best, data:dom.types[best], strength:bestN};
+  });
+}
+
+/* ---------- fingerprint drawing ---------- */
+function fingerprint(result){
+  const idx = result.map(r=>Object.keys(r.domain.types).indexOf(r.key)); // 0..3 each
+  const [o,m,d,v,f] = idx;
+  const cx=150, cy=170;
+  const N = 15 + f;                    // ridge count
+  const a1 = 5 + o*3.4;                // primary distortion
+  const a2 = 2.6 + m*2.4;
+  const a3 = 1.6 + d*1.7;
+  const p1 = v*0.85 + 0.4;
+  const p2 = f*1.05;
+  const p3 = (o+v)*0.62;
+  const stretch = 1.20 + v*0.045;
+  const coreShift = -6 + d*4;
+
+  let paths = '';
+  for(let i=0;i<N;i++){
+    const t = i/(N-1);
+    const rBase = 10 + i*8.6;
+    const pts=[];
+    const steps=150;
+    for(let s=0;s<=steps;s++){
+      const th = (s/steps)*Math.PI*2;
+      let r = rBase
+        + a1*Math.sin(th + p1)*(0.30+0.70*t)
+        + a2*Math.sin(2*th + p2)*(0.45+0.55*t)
+        + a3*Math.sin(3*th + p3)*0.42;
+      const x = cx + r*Math.cos(th);
+      const y = cy + r*stretch*Math.sin(th) + coreShift*(1-t)*0.5;
+      pts.push(x.toFixed(1)+','+y.toFixed(1));
+    }
+    const cls = (i%3===2) ? 'ridge dim' : 'ridge';
+    const w = (1.7 - t*0.55).toFixed(2);
+    paths += `<path class="${cls}" style="stroke-width:${w}" d="M${pts.join('L')}Z"/>`;
+  }
+  // delta marks — the small arcs at the lower sides of a real print
+  paths += `<path class="ridge dim" style="stroke-width:1.2" d="M ${cx-72} ${cy+92} q 22 -26 46 -12"/>`;
+  paths += `<path class="ridge dim" style="stroke-width:1.2" d="M ${cx+72} ${cy+92} q -22 -26 -46 -12"/>`;
+
+  return `
+  <svg viewBox="0 0 300 340" role="img" aria-label="A generated fingerprint pattern unique to your answers">
+    <defs>
+      <clipPath id="tip">
+        <path d="M150 8 C 76 8 34 66 34 150 C 34 250 84 332 150 332 C 216 332 266 250 266 150 C 266 66 224 8 150 8 Z"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#tip)">${paths}</g>
+  </svg>`;
+}
+
+/* ---------- results ---------- */
+function renderResults(){
+  const r = score();
+  const code = r.map(x=>x.data.code).join('\u00B7');
+
+  const verdictLead = {
+    survivor:"You were taught to protect. That instinct is an asset — but it was never taught a direction.",
+    silent:"Nobody gave you a reference point. That's not a knowledge gap you caused.",
+    swing:"You learned to survive irregular income. Most budgets were never written for that.",
+    blindspot:"You were kept comfortable and left uninformed. Those two things arrived together."
+  }[r[0].key];
+
+  app.innerHTML = `
+    <div class="res">
+      <div class="brandbar"><i class="dot"></i><span>FCL Financials</span></div>
+
+      <div class="fpstage">
+        ${fingerprint(r)}
+        <div class="fpcode">${code}</div>
+        <div class="fpcap">Your money fingerprint — one of 1,024 patterns</div>
+      </div>
+
+      <div class="verdict">
+        <p class="eyebrow">The short version</p>
+        <h2>${verdictLead}</h2>
+        <p>Below is what you're made of, and — more importantly — the specific reasons your past plans broke. Not one of them is discipline.</p>
+      </div>
+
+      <div class="traits">
+        ${r.map(x=>`
+          <article class="trait">
+            <header>
+              <p class="dom">${x.domain.label}</p>
+              <h3>${x.data.name}</h3>
+            </header>
+            <p class="tag">${x.data.tag}</p>
+            <dl>
+              <div><dt>Why plans break for you</dt><dd>${x.data.breaks}</dd></div>
+              <div><dt>What your plan needs</dt><dd>${x.data.needs}</dd></div>
+            </dl>
+          </article>`).join('')}
+      </div>
+
+      <div class="rx">
+        <p class="eyebrow">Your prescription</p>
+        <h2>A plan you'd actually finish has all five of these.</h2>
+        <ul>${r.map(x=>`<li>${x.data.needs}</li>`).join('')}</ul>
+      </div>
+
+      <div class="cta">
+        <h3>No two fingerprints. No two budgets.</h3>
+        <p>If you want this built into an actual plan — with the numbers, the accounts, and the timeline — that's the work I do one-on-one.</p>
+        <div class="btnrow">
+          <button class="btn" onclick="window.print()">Save or print my results</button>
+          <button class="btn ghost" id="again">Start over</button>
+        </div>
+      </div>
+
+      <p class="disclaimer">This diagnostic is an educational self-reflection tool, not financial, investment, tax, or legal advice. It doesn't account for your full financial picture, and no result should be treated as a recommendation. For decisions specific to your situation, work with a qualified professional. If you're facing eviction, garnishment, or collections, a nonprofit credit counselor is the right first call.</p>
+    </div>`;
+
+  document.getElementById('again').onclick = ()=>{
+    answers = new Array(QUESTIONS.length).fill(null);
+    step = -1; render(); window.scrollTo(0,0);
+  };
+}
+
+render();
+</script>
+</body>
+</html>
